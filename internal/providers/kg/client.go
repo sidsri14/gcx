@@ -56,7 +56,14 @@ const (
 	// Entity and relationship deletes use these collection paths with identity
 	// in the query string (type/name are not path segments), so names containing
 	// '/' are addressable without Tomcat rejecting encoded solidus.
-	kgWriteAPIBase     = "/apis/kg.grafana.com/v1alpha1/namespaces/%s"
+	//
+	// Routed through the asserts plugin's resource proxy: the plugin backend
+	// forwards unmatched resource paths to the asserts cell gateway with the
+	// stack's Basic auth, and the gateway maps /apis/kg.grafana.com/* to the
+	// KG api-server. The bare /apis/kg.grafana.com group is not registered
+	// with Grafana's API aggregator, so it is not reachable on the stack URL
+	// directly.
+	kgWriteAPIBase     = pluginResourcePath + "/apis/kg.grafana.com/v1alpha1/namespaces/%s"
 	kgEntitiesPathFmt  = kgWriteAPIBase + "/entities"
 	kgRelationshipsFmt = kgWriteAPIBase + "/relationships"
 )
@@ -967,7 +974,7 @@ func (c *Client) UpsertEntity(ctx context.Context, req EntityWriteRequest) (*Ent
 // DeleteEntity deletes a custom entity identified by (domain, type, name, scope).
 // Identity travels as query params on the collection path (domain, type, name,
 // and optional scope[key]=value); there is no request body. Scope is
-// identity-significant and must match the value used at create.
+// identity-significant and must match the value used at upsert.
 func (c *Client) DeleteEntity(ctx context.Context, domain, entityType, name string, scope map[string]string) error {
 	path := fmt.Sprintf(kgEntitiesPathFmt, url.PathEscape(c.namespace))
 	q := url.Values{}
