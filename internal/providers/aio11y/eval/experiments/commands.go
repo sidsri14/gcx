@@ -192,10 +192,10 @@ func newCreateCommand(loader *providers.ConfigLoader) *cobra.Command {
 		Use:   "create",
 		Short: "Create a new experiment from a JSON or YAML file.",
 		Example: `  # Create from a YAML file.
-  gcx aio11y experiments create -f experiment.yaml
+  gcx agento11y experiments create -f experiment.yaml
 
   # Create from stdin.
-  cat experiment.json | gcx aio11y experiments create -f -`,
+  cat experiment.json | gcx agento11y experiments create -f -`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if err := opts.Validate(); err != nil {
 				return err
@@ -351,7 +351,7 @@ func (o *scoresOpts) setup(flags *pflag.FlagSet) {
 func newScoresCommand(loader *providers.ConfigLoader) *cobra.Command {
 	opts := &scoresOpts{}
 	cmd := &cobra.Command{
-		Use:   "scores <run-id>",
+		Use:   "list-scores <run-id>",
 		Short: "List scores produced by an experiment.",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
